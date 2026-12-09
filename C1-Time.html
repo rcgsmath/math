@@ -80,7 +80,10 @@
             let minute = 0;
             if (mode === 'hour') minute = 0;
             else if (mode === 'half') minute = 30;
-            else minute = Math.random() > 0.5 ? 30 : 0;
+            else {
+                const mixedMinutes = [0, 15, 30, 45];
+                minute = mixedMinutes[Math.floor(Math.random() * mixedMinutes.length)];
+            }
             return { hour, minute };
         };
 
@@ -192,7 +195,7 @@
             // UI Translations
             const t = {
                 zh: {
-                    title: "現在幾點？",
+                    title: "這是幾點？",
                     modeHour: "時正",
                     modeHalf: "時半",
                     modeMixed: "混合",
@@ -266,8 +269,23 @@
                 synth.cancel(); // Cancel any ongoing speech
 
                 // Construct Phrases
-                const cantoText = minute === 0 ? `而家係${cantoHourWords[hour]}正` : `而家係${cantoHourWords[hour]}半`;
-                const engText = minute === 0 ? `It's ${engHourWords[hour]} o'clock` : `It's half past ${engHourWords[hour]}`;
+                let cantoText;
+                let engText;
+                const nextHour = hour === 12 ? 1 : hour + 1;
+
+                if (minute === 0) {
+                    cantoText = `而家係${cantoHourWords[hour]}正`;
+                    engText = `It's ${engHourWords[hour]} o'clock`;
+                } else if (minute === 15) {
+                    cantoText = `而家係${cantoHourWords[hour]}十五分`;
+                    engText = `It's a quarter past ${engHourWords[hour]}`;
+                } else if (minute === 30) {
+                    cantoText = `而家係${cantoHourWords[hour]}半`;
+                    engText = `It's half past ${engHourWords[hour]}`;
+                } else {
+                    cantoText = `而家係${cantoHourWords[hour]}四十五分`;
+                    engText = `It's a quarter to ${engHourWords[nextHour]}`;
+                }
 
                 let utterance;
                 
@@ -424,7 +442,9 @@
                                 style={{ textAlignLast: 'center' }}
                             >
                                 <option value="00">00</option>
+                                <option value="15">15</option>
                                 <option value="30">30</option>
+                                <option value="45">45</option>
                             </select>
                             <div className="mt-2 text-pink-500 font-bold text-sm">{t[lang].minute}</div>
                         </div>
